@@ -44,10 +44,62 @@ function deleteTodoByID(todos, ID) {
   }
   todos.splice(todoIndexDelete, 1);
 
-  // Тут мне захотелось чтобы ID после удаления шли попорядку
   todos.forEach((todo, index) => {
     todo[todoKeys.id] = index + 1;
   });
 
   return todos;
 }
+
+const form = document.querySelector(".form"),
+  input = document.querySelector(".input"),
+  todosContainer = document.querySelector(".todos");
+
+// функция для создания HTML-разметки задачи
+function createTodoElement(todo) {
+  const li = document.createElement("li");
+  li.className = "todo";
+  li.dataset.id = todo[todoKeys.id]; // сохраняем ID в атрибуте
+
+  li.innerHTML = `
+    <div class="todo-text">${todo[todoKeys.text]}</div>
+    <div class="todo-actions">
+      <button class="button-complete button">&#10004;</button>
+      <button class="button-delete button">&#10006;</button>
+    </div>
+  `;
+
+  // кнопка "Выполнено"
+  li.querySelector(".button-complete").addEventListener("click", () => {
+    completedTodoByID(todos, todo[todoKeys.id]);
+    li.classList.toggle("completed");
+  });
+
+  // кнопка "Удалить"
+  li.querySelector(".button-delete").addEventListener("click", () => {
+    deleteTodoByID(todos, todo[todoKeys.id]);
+    li.remove();
+  });
+
+  return li;
+}
+
+// обработчик создания новой задачи
+function handleCreateTodo(e) {
+  e.preventDefault();
+
+  const text = input.value;
+
+  const todo = createTodo(todos, text);
+  const todoElement = createTodoElement(todo);
+  todosContainer.appendChild(todoElement);
+
+  input.value = "";
+}
+
+// привязываем обработчик к форме
+form.addEventListener("submit", handleCreateTodo);
+
+// При помощи метода querySelector получаем элементы .form, .input и .todos
+// Создаем функцию createTodoElement(text), которая будет создавать todo в виде разметки
+// Создаем функцию handleCreateTodo(todos, text), которая будет вызывать createTodo и createTodoElement
